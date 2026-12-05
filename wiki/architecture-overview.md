@@ -197,3 +197,28 @@ To modularize the codebase, operations are divided into seven generic services:
 5. **`SecureStorageService`:** Performs file copying, moving, and deleting, with optional AES-CBC encryption and post-copy SHA-256 validation.
 6. **`FileScannerService`:** Walks directory trees, indexing metadata to SQLite and caches in Redis.
 7. **`ReportSerializationService`:** Manages writing and reading task JSON logs to the file system.
+
+---
+
+## Frontend Control Center & Observability Modules
+
+1. **Welcome & Service Discovery (`Welcome.jsx` & `WelcomeController.java`)**:
+   - Browser visitors to `/` or `/welcome` receive the bundled SPA UI (when packaged) or a standalone server welcome page; API clients access discovery metadata at `/api/welcome` and offline guides at `/api/help/guides`.
+   - `Welcome.jsx` provides first-run onboarding, inline default workspace setup, workflow shortcuts, and startup visibility preferences.
+
+2. **Application Health Matrix & Diagnostics (`HealthDashboard.jsx` & `TelemetryService.getHealthMatrix`)**:
+   - Aggregates real-time subsystem health checks (`SQLite Persistence Engine`, `Serialized Write Queue`, `In-Memory Metadata Cache`, `Background Task Pool`, `WebSocket Progress Stream`, and `JVM & Disk Resource Guard`) into a unified `HEALTHY` / `DEGRADED` / `CRITICAL` status matrix at `GET /api/telemetry/health-matrix`.
+
+3. **Plans & Pricing Catalog (`Pricing.jsx`, `PricingService`, `PricingTier`)**:
+   - Defines **Freemium**, **Basic**, **Pro**, and **Max** capability tiers with Monthly/Annual billing toggles and SQLite persistence (`/api/pricing/tiers`, `/api/pricing/current`, `/api/pricing/select`).
+
+4. **Resilient SPA Architecture (`Dashboard.jsx`, `apiClient.js`, `TaskContext.jsx`)**:
+   - **Dynamic Endpoint Resolution**: `apiClient.js` automatically adapts between Electron `localhost:8080` and relative same-origin `/api` + `ws(s)://` endpoints for Docker, Kubernetes, Cloud VM, and Serverless hosting.
+   - **Native Desktop Dialog Bridge**: `TaskContext.selectFolder()` invokes Electron's `dialog.showOpenDialog` in desktop mode and falls back to `FolderSelectorDialog` in web mode.
+   - **Containment & Pagination**: Sub-views are wrapped in a recoverable view-level `ErrorBoundary`, `notificationsHistory` is capped at 100 items, and `Duplicates.jsx` / `GenericResultViewer.jsx` paginate large result sets.
+
+---
+
+## Environment & Deployment Portability (`AppPaths`)
+
+`AppPaths.java` decouples backend storage from hardcoded Windows desktop paths using `APP_DATA_DIR`, `APP_WORKSPACE_DIR`, `APP_DB_PATH`, `PORT`, and `APP_MAINTENANCE_ENABLED`, powering five optional deployment targets under [`deploy/`](../deploy/README.md): **Docker Container**, **Kubernetes Pod/Cluster**, **Cloud Server / VM**, **Serverless**, and **Native Desktop App Executable** (including Electron Portable mode via `PORTABLE_EXECUTABLE_DIR`).

@@ -1,24 +1,25 @@
 # File Organizer
 
-File Organizer is an open-source desktop application designed to cleanly and efficiently organize your files. It features a modern UI and a robust backend to automatically sort, arrange, and metadata-tag your files.
+File Organizer is an open-source, offline-first file management application built with **React + Ant Design + Tailwind CSS**, **Electron**, and a **Spring Boot 3.4 (Java 21) + SQLite (WAL)** backend. It supports local desktop execution as well as optional container, cluster, cloud VM, and serverless deployments.
 
-## Features
-- **Clean and Organize**: Automatically sort files into logical structures.
-- **Smart Metadata Extraction**: Handles EXIF and ID3 tags.
-- **Local Database**: Built with Spring Boot and H2/SQLite for fast, offline indexing.
-- **Modern UI**: React-based frontend bundled with Electron.
-- **Dry Run Mode**: See what will happen before moving your files.
-- **Sync Options**: Includes mirroring capabilities.
+## Key Features
+- **Welcome & Onboarding**: Guided landing page for backend discovery (`/welcome`, `/api/welcome`) and default workspace setup.
+- **Clean & Automatic File Organizer**: Rule-based sorting (`{fileType}`, `{extension}`, `{yearMonth}`, etc.) with Dry Run mode and reversible Undo history.
+- **Duplicate Cleaner**: Standalone and integrated high-speed duplicate detection using size grouping and parallel hashing.
+- **Workspace Explorer & Disk Analyzer**: Physical tree browsing, virtual layout previews, and extracted EXIF/ID3 metadata search.
+- **Application Health Matrix & Diagnostics**: Real-time subsystem telemetry (`GET /api/telemetry/health-matrix`) tracking SQLite WAL latency, write-queue depth, cache utilization, worker pool saturation, WebSocket streams, and JVM/disk headroom.
+- **Plans & Pricing Tiers**: Configurable **Freemium**, **Basic**, **Pro**, and **Max** plan catalog (`GET /api/pricing/tiers`, `POST /api/pricing/select`).
+- **Sync & Incremental Backups**: Mirroring and versioned backups with SHA-256 verification.
 
 ## Getting Started
 
 ### Prerequisites
 - Node.js (v18+)
 - Java (v21+)
-- Maven
+- Maven (v3.9+)
 
 ### Running Locally
-To launch the application in development mode, use the provided scripts in the root directory:
+Launch development mode from the repository root:
 
 **Windows:**
 ```shell
@@ -30,13 +31,39 @@ To launch the application in development mode, use the provided scripts in the r
 ./manager.sh dev
 ```
 
-## Contributing
+### Testing & Verification
+```shell
+# Backend unit tests
+mvn -f server/pom.xml test
 
+# Frontend unit tests
+npm test --prefix ui -- --run
+
+# Frontend production bundle
+npm run build --prefix ui
+```
+
+## Optional Deployments (`deploy/`)
+See [`deploy/README.md`](deploy/README.md) and [`wiki/scalability-deployment.md`](wiki/scalability-deployment.md) for setup guides covering:
+1. **Docker Container** (`deploy/docker/`) — 2-container Nginx+Spring Boot Compose stack or single all-in-one container.
+2. **Kubernetes Pod & Cluster** (`deploy/kubernetes/`) — Standalone `Pod` manifest and Kustomize-managed `Deployment` + `Service` + `Ingress` + `PVC`.
+3. **Cloud Server / VPS** (`deploy/cloud-server/`) — Ubuntu/Debian `setup-vm.sh`, hardened `systemd` unit, Nginx WebSocket reverse proxy, and `cloud-init.yaml`.
+4. **Serverless** (`deploy/serverless/`) — Google Cloud Run, AWS Lambda Web Adapter (`template.yaml`), and Azure Container Apps.
+5. **Native Desktop App Executable** (`deploy/native-desktop/`) — Windows NSIS Installer (`.exe`), Portable `.exe`, macOS (`.dmg`/`.zip`), and Linux (`AppImage`/`deb`).
+
+## Documentation
+- [Architecture Overview](wiki/architecture-overview.md)
+- [Feature Catalog](wiki/feature-catalog.md)
+- [Technical Specification](wiki/technical-specification.md)
+- [Scalability & Deployment](wiki/scalability-deployment.md)
+- [Application Usage Audit](wiki/application-usage-audit.md)
+- [Changelog](wiki/changelog.md)
+
+## Contributing
 We welcome contributions from the community! Please read our [Contributing Guidelines](CONTRIBUTING.md) to get started. By participating, you are expected to uphold our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 For information about our security policies or to report a vulnerability, please see our [Security Policy](SECURITY.md).
 
 ## License
-
 This project is licensed under the GPL-3.0 License. See the [LICENSE](LICENSE) file for details.
