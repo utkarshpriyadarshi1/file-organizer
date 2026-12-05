@@ -1,16 +1,14 @@
-# Compiled class file
+# Compiled class files & Maven output
 *.class
+/target/
+/src/main/resources/static/
 
-# Log file
+# Log & crash files
 *.log
+hs_err_pid*
+replay_pid*
 
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
+# Package files
 *.jar
 *.war
 *.nar
@@ -18,13 +16,13 @@
 *.zip
 *.tar.gz
 *.rar
-file-organizer.db
-file-organizer.db-shm
-file-organizer.db-wal
-file-organizer.db
- *.db-*
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
-hs_err_pid*
-replay_pid*
-/.idea
-/.compiler
+*.ctxt
+.mtj.tmp/
+
+# SQLite local database files
+*.db
+*.db-*
+
+# IDE / Compiler
+/.idea/
+/.compiler/
