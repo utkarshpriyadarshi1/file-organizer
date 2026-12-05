@@ -17,6 +17,9 @@ import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
     DashboardOutlined,
+    RocketOutlined,
+    HeartOutlined,
+    CrownOutlined,
     WarningOutlined,
     ReloadOutlined
 } from "@ant-design/icons";
@@ -26,8 +29,12 @@ import { useTasks } from "../services/TaskContext";
 import { useI18n } from "../services/I18nContext";
 import appConfig from "../app.config.json";
 
+import Welcome from "./Welcome";
+
 // Lazy-loaded views
 const Overview = lazy(() => import("./Overview"));
+const HealthDashboard = lazy(() => import("./HealthDashboard"));
+const Pricing = lazy(() => import("./Pricing"));
 const Organizer = lazy(() => import("./Organizer"));
 const Duplicates = lazy(() => import("./Duplicates"));
 const Tasks = lazy(() => import("./Tasks"));
@@ -42,9 +49,16 @@ const Dashboard = ({ theme, toggleTheme }) => {
         document.title = `${appConfig.heading} - v${appConfig.version}`;
     }, []);
 
-    const [activeTab, setActiveTab] = useState("overview");
+    const [activeTab, setActiveTab] = useState(() => {
+        const showWelcome = localStorage.getItem("file_organizer_show_welcome");
+        const seen = localStorage.getItem("file_organizer_welcome_seen");
+        if (showWelcome === "true") return "welcome";
+        if (showWelcome === "false") return "overview";
+        return seen === "true" ? "overview" : "welcome";
+    });
     const [collapsed, setCollapsed] = useState(false);
     const [settingsSubTab, setSettingsSubTab] = useState("general");
+    const [activeTier, setActiveTier] = useState(() => localStorage.getItem("file_organizer_plan_tier") || "FREEMIUM");
     const [serverStatus, setServerStatus] = useState({ online: true, memoryUsedMb: 0, memoryTotalMb: 0, activeTasks: 0 });
     const { unreadCount, activeTasks, wsConnected } = useTasks();
     const { t } = useI18n();
@@ -62,14 +76,30 @@ const Dashboard = ({ theme, toggleTheme }) => {
 
     useEffect(() => {
         checkHeartbeat();
+        apiClient.get("/pricing/current")
+            .then(res => {
+                if (res.data?.activeTier) {
+                    setActiveTier(res.data.activeTier);
+                    localStorage.setItem("file_organizer_plan_tier", res.data.activeTier);
+                }
+            })
+            .catch(() => {
+                // Non-fatal fallback to localStorage
+            });
         const interval = setInterval(checkHeartbeat, 10000); // Poll every 10s
         return () => clearInterval(interval);
     }, [checkHeartbeat]);
 
     const renderComponent = () => {
         switch (activeTab) {
+            case "welcome":
+                return <Welcome setActiveTab={setActiveTab} />;
             case "overview":
                 return <Overview setActiveTab={setActiveTab} />;
+            case "health":
+                return <HealthDashboard />;
+            case "pricing":
+                return <Pricing onTierChange={setActiveTier} />;
             case "organizer":
                 return <Organizer />;
             case "duplicates":
@@ -93,7 +123,10 @@ const Dashboard = ({ theme, toggleTheme }) => {
 
     const getTabTitle = (tab) => {
         switch (tab) {
+            case "welcome": return t("welcome") || "Welcome";
             case "overview": return t("overview") || "System Overview";
+            case "health": return t("healthMatrix") || "Health Matrix";
+            case "pricing": return t("pricing") || "Plans & Pricing";
             case "organizer": return t("fileOrganizer") || "Organizer";
             case "duplicates": return t("duplicates") || "Duplicate Finder";
             case "workspaceExplorer": return t("workspaceExplorer") || "Disk Analyzer";
@@ -107,6 +140,11 @@ const Dashboard = ({ theme, toggleTheme }) => {
     };
 
     const menuItems = [
+        {
+            key: 'welcome',
+            icon: <RocketOutlined style={{ fontSize: '15px' }} />,
+            label: <span className="font-semibold text-xs">{t("welcome") || "Welcome"}</span>,
+        },
         {
             key: 'overview',
             icon: <DashboardOutlined style={{ fontSize: '15px' }} />,
@@ -158,6 +196,16 @@ const Dashboard = ({ theme, toggleTheme }) => {
                             {unreadCount > 0 && <Badge count={unreadCount} size="small" style={{ backgroundColor: '#f43f5e' }} />}
                         </div>
                     ),
+                },
+                {
+                    key: 'health',
+                    icon: <HeartOutlined style={{ fontSize: '15px' }} />,
+                    label: <span className="font-semibold text-xs">{t("healthMatrix") || "Health Matrix"}</span>,
+                },
+                {
+                    key: 'pricing',
+                    icon: <CrownOutlined style={{ fontSize: '15px' }} />,
+                    label: <span className="font-semibold text-xs">{t("pricing") || "Plans & Pricing"}</span>,
                 },
                 {
                     key: 'logs',
@@ -275,6 +323,14 @@ const Dashboard = ({ theme, toggleTheme }) => {
 
                     {/* Top Right Actions */}
                     <div className="flex items-center gap-2 sm:gap-3">
+                        <Button
+                            className="bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shadow-sm active:scale-95 rounded-xl flex items-center justify-center h-9 px-3"
+                            icon={<CrownOutlined style={{ fontSize: '14px', color: '#d97706' }} />}
+                            onClick={() => setActiveTab("pricing")}
+                            title="Plans & Pricing Tiers"
+                        >
+                            <span className="text-xs font-extrabold ml-1">{activeTier}</span>
+                        </Button>
                         <Button
                             className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-gray-200 dark:border-gray-700 shadow-sm active:scale-95 rounded-xl flex items-center justify-center h-9 px-3"
                             icon={<HomeOutlined style={{ fontSize: '14px', color: '#10b981' }} />}

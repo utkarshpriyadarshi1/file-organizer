@@ -1,5 +1,6 @@
 package in.updev.fileorganizer.controller;
 
+import in.updev.fileorganizer.config.AppPaths;
 import in.updev.fileorganizer.entities.AnalysisFileRecord;
 import in.updev.fileorganizer.entities.AppSetting;
 import in.updev.fileorganizer.enums.TaskType;
@@ -43,6 +44,7 @@ public class DirectoryAnalysisController {
 
     private final BackgroundTaskManager backgroundTaskManager;
     private final AnalysisFileRecordRepository fileRecordRepository;
+    private final AppPaths appPaths;
     private final AppSettingRepository appSettingRepository;
     private final SqliteWriteQueueService sqliteWriteQueueService;
     private final ObjectMapper objectMapper;
@@ -110,13 +112,13 @@ public class DirectoryAnalysisController {
         Path targetPath;
         try {
             if (path == null || path.trim().isEmpty()) {
-                targetPath = Paths.get(System.getProperty("user.home"));
+                targetPath = Paths.get(appPaths.getDefaultWorkspaceDir());
             } else {
                 targetPath = Paths.get(path);
             }
 
             if (!Files.exists(targetPath) || !Files.isDirectory(targetPath)) {
-                targetPath = Paths.get(System.getProperty("user.home"));
+                targetPath = Paths.get(appPaths.getDefaultWorkspaceDir());
             }
         } catch (Exception e) {
             logger.warn("Invalid path or home directory inaccessible: {}", path, e);

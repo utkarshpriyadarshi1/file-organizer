@@ -99,4 +99,8 @@ public class SqliteWriteQueueService {
     public int getQueueSize() {
         return writeQueue.size();
     }
+
+    public boolean isConsumerAlive() {
+        return running && consumerThread != null && consumerThread.isAlive();
+    }
 }

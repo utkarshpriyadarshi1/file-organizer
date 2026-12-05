@@ -1,0 +1,45 @@
+# Azure Container Apps Deployment Specification
+# Deploy with: az containerapp create --resource-group rg-file-organizer --yaml deploy/serverless/azure-container-app.yaml
+type: Microsoft.App/containerApps
+location: eastus
+properties:
+  environmentId: /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/rg-file-organizer/providers/Microsoft.App/managedEnvironments/env-file-organizer
+  configuration:
+    ingress:
+      external: true
+      targetPort: 8080
+      transport: auto
+      allowInsecure: false
+  template:
+    containers:
+      - name: file-organizer
+        image: <REGISTRY>.azurecr.io/file-organizer-serverless:latest
+        env:
+          - name: PORT
+            value: "8080"
+          - name: APP_DATA_DIR
+            value: "/tmp/file-organizer"
+          - name: APP_WORKSPACE_DIR
+            value: "/tmp/workspace"
+          - name: APP_DB_PATH
+            value: "/tmp/file-organizer/file-organizer.db"
+          - name: APP_MAINTENANCE_ENABLED
+            value: "false"
+        resources:
+          cpu: 1.0
+          memory: 1.5Gi
+        probes:
+          - type: Startup
+            httpGet:
+              path: /api/telemetry/heartbeat
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          - type: Liveness
+            httpGet:
+              path: /api/telemetry/heartbeat
+              port: 8080
+            periodSeconds: 30
+    scale:
+      minReplicas: 0
+      maxReplicas: 1

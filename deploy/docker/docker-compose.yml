@@ -1,0 +1,66 @@
+services:
+  # ---------------------------------------------------------------------------
+  # Standard 2-Container Stack: Backend API + Nginx Frontend Proxy
+  # Start with: docker compose -f deploy/docker/docker-compose.yml up -d --build
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.backend
+    container_name: file-organizer-backend
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      APP_DATA_DIR: /data
+      APP_WORKSPACE_DIR: /workspace
+      APP_DB_PATH: /data/file-organizer.db
+      APP_MAINTENANCE_ENABLED: "true"
+    volumes:
+      - file_organizer_data:/data
+      - ${WORKSPACE_DIR:-./workspace}:/workspace
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/api/telemetry/heartbeat"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.frontend
+    container_name: file-organizer-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+  # ---------------------------------------------------------------------------
+  # Optional All-in-One Single Container (UI bundled inside Spring Boot JAR)
+  # Start with: docker compose -f deploy/docker/docker-compose.yml --profile all-in-one up -d --build
+  # ---------------------------------------------------------------------------
+  all-in-one:
+    profiles: ["all-in-one"]
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: file-organizer-app
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      APP_DATA_DIR: /data
+      APP_WORKSPACE_DIR: /workspace
+      APP_DB_PATH: /data/file-organizer.db
+      APP_MAINTENANCE_ENABLED: "true"
+    volumes:
+      - file_organizer_data:/data
+      - ${WORKSPACE_DIR:-./workspace}:/workspace
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
+volumes:
+  file_organizer_data:

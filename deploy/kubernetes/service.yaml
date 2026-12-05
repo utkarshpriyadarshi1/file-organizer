@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: file-organizer-service
+  namespace: file-organizer
+  labels:
+    app: file-organizer
+spec:
+  type: ClusterIP
+  selector:
+    app: file-organizer
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: file-organizer
+
+# Default deploys the managed Deployment + PVC + Service + Ingress.
+# For a standalone Pod instead of Deployment, run:
+#   kubectl apply -f deploy/kubernetes/namespace.yaml -f deploy/kubernetes/configmap.yaml -f deploy/kubernetes/pvc.yaml -f deploy/kubernetes/pod.yaml -f deploy/kubernetes/service.yaml
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml

@@ -430,4 +430,16 @@ public class BackgroundTaskManager {
     public List<BackgroundTask> getActiveTasks() {
         return backgroundTaskRepository.findByStatusIn(List.of(TaskStatus.RUNNING, TaskStatus.QUEUED));
     }
+
+    public int getMaxConcurrentTasks() {
+        return MAX_CONCURRENT_TASKS;
+    }
+
+    public int getActiveWorkerCount() {
+        return activeFutures.size();
+    }
+
+    public int getQueuedTaskCount() {
+        return localTaskQueue.size();
+    }
 }

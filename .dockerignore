@@ -1,0 +1,26 @@
+# Git & IDE
+.git
+.gitignore
+.idea
+.vscode
+
+# Build artifacts & dependencies
+node_modules
+ui/node_modules
+ui/build
+server/target
+backend/target
+dist
+
+# Local databases, logs & runtime data
+*.db
+*.db-wal
+*.db-shm
+*.log
+hs_err_pid*
+replay_pid*
+
+# Certificates & installers
+*.pfx
+*.exe
+*.msi

@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  File Organizer Serverless Deployment (AWS Lambda + AWS Lambda Web Adapter).
+  Note: Mount Amazon EFS if persistent SQLite/workspace storage across cold starts is required.
+
+Globals:
+  Function:
+    Timeout: 120
+    MemorySize: 1536
+
+Resources:
+  FileOrganizerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures:
+        - x86_64
+      Environment:
+        Variables:
+          PORT: "8080"
+          APP_DATA_DIR: "/tmp/file-organizer"
+          APP_WORKSPACE_DIR: "/tmp/workspace"
+          APP_DB_PATH: "/tmp/file-organizer/file-organizer.db"
+          APP_MAINTENANCE_ENABLED: "false"
+      FunctionUrlConfig:
+        AuthType: NONE
+        Cors:
+          AllowOrigins:
+            - "*"
+          AllowMethods:
+            - "*"
+          AllowHeaders:
+            - "*"
+    Metadata:
+      Dockerfile: deploy/serverless/Dockerfile.serverless
+      DockerContext: ../..
+      DockerTag: aws-lambda
+      DockerBuildTarget: aws-lambda
+
+Outputs:
+  FileOrganizerUrl:
+    Description: "Serverless Function URL for File Organizer UI and REST API"
+    Value: !GetAtt FileOrganizerFunctionUrl.FunctionUrl

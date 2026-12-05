@@ -83,4 +83,8 @@ public class WebSocketHandler extends TextWebSocketHandler {
             }
         }
     }
+
+    public static int getActiveSessionCount() {
+        return (int) sessions.stream().filter(WebSocketSession::isOpen).count();
+    }
 }

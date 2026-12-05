@@ -1,0 +1,51 @@
+# Google Cloud Run Service Specification
+# Deploy with: gcloud run services replace deploy/serverless/cloudrun.yaml --region us-central1
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: file-organizer
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/launch-stage: GA
+spec:
+  template:
+    metadata:
+      annotations:
+        # Scale to zero when idle; cap at 1 instance to preserve SQLite single-writer consistency
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "1"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/sessionAffinity: "true"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 300
+      containers:
+        - image: gcr.io/PROJECT_ID/file-organizer-serverless:latest
+          ports:
+            - name: http1
+              containerPort: 8080
+          env:
+            - name: APP_DATA_DIR
+              value: "/tmp/file-organizer"
+            - name: APP_WORKSPACE_DIR
+              value: "/tmp/workspace"
+            - name: APP_DB_PATH
+              value: "/tmp/file-organizer/file-organizer.db"
+            - name: APP_MAINTENANCE_ENABLED
+              value: "false"
+          resources:
+            limits:
+              cpu: "2"
+              memory: "1Gi"
+          startupProbe:
+            httpGet:
+              path: /api/telemetry/heartbeat
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /api/telemetry/heartbeat
+              port: 8080
+            periodSeconds: 30

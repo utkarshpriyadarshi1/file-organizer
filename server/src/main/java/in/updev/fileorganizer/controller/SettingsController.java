@@ -1,6 +1,5 @@
 package in.updev.fileorganizer.controller;
 
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import in.updev.fileorganizer.config.AppPaths;
 import in.updev.fileorganizer.entities.AppSetting;
 import in.updev.fileorganizer.entities.BackgroundTask;
 import in.updev.fileorganizer.entities.IgnoreRule;
@@ -76,13 +76,14 @@ public class SettingsController {
     private final SqliteWriteQueueService sqliteWriteQueueService;
     private final RegisteredVersionRepository registeredVersionRepository;
     private final ObjectMapper objectMapper;
+    private final AppPaths appPaths;
 
     @GetMapping("/default-path")
     public Map<String, String> getDefaultPathSetting() {
         logger.info("Request received to fetch default path setting");
         String path = appSettingRepository.findByKey("default_path")
                 .map(AppSetting::getValue)
-                .orElse(System.getProperty("user.home"));
+                .orElse(appPaths.getDefaultWorkspaceDir());
         Map<String, String> response = new HashMap<>();
         response.put("defaultPath", path);
         return response;
@@ -219,17 +220,13 @@ public class SettingsController {
         return "Ignore rule deleted.";
     }
 
-    private static final String REPORTS_DIR = System.getProperty("user.home") + "/AppData/Local/file-organizer/reports";
-    private static final String TEMP_DIR = System.getProperty("user.home") + "/AppData/Local/file-organizer/temp";
-    private static final String LOGS_DIR = System.getProperty("user.home") + "/AppData/Local/file-organizer/logs";
-
     @GetMapping("/cache")
     public List<FolderStats> getCacheStats() {
         logger.info("Request received to check folder cache sizes");
         List<FolderStats> stats = new ArrayList<>();
-        stats.add(directoryStatsProvider.getStats(Paths.get(REPORTS_DIR), "reports"));
-        stats.add(directoryStatsProvider.getStats(Paths.get(TEMP_DIR), "temp"));
-        stats.add(directoryStatsProvider.getStats(Paths.get(LOGS_DIR), "logs"));
+        stats.add(directoryStatsProvider.getStats(appPaths.getReportsPath(), "reports"));
+        stats.add(directoryStatsProvider.getStats(appPaths.getTempPath(), "temp"));
+        stats.add(directoryStatsProvider.getStats(appPaths.getLogsPath(), "logs"));
         logger.debug("Compiled folder cache stats: reports={}, temp={}, logs={}",
                 stats.get(0).getFileCount(), stats.get(1).getFileCount(), stats.get(2).getFileCount());
         return stats;
@@ -246,17 +243,17 @@ public class SettingsController {
                     .collect(Collectors.toList());
 
             logger.info("Purging reports directory. Excluding active tasks' logs: {}", activeTaskIds);
-            filePurgeService.purgeFolder(Paths.get(REPORTS_DIR), activeTaskIds);
+            filePurgeService.purgeFolder(appPaths.getReportsPath(), activeTaskIds);
             logger.info("Successfully cleared reports cache.");
             return "Reports cache cleared (active task logs preserved).";
         } else if ("temp".equalsIgnoreCase(folderName)) {
             logger.info("Purging temp decryption directory.");
-            filePurgeService.purgeFolder(Paths.get(TEMP_DIR), null);
+            filePurgeService.purgeFolder(appPaths.getTempPath(), null);
             logger.info("Successfully cleared temp cache.");
             return "Temp decryption folder cleared.";
         } else if ("logs".equalsIgnoreCase(folderName)) {
             logger.info("Purging logs directory.");
-            filePurgeService.purgeFolder(Paths.get(LOGS_DIR), null);
+            filePurgeService.purgeFolder(appPaths.getLogsPath(), null);
             logger.info("Successfully cleared diagnostic logs cache.");
             return "Logs folder cleared.";
         } else {

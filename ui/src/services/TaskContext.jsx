@@ -187,12 +187,15 @@ export const TaskProvider = ({ children }) => {
 
         syncActiveTasks();
 
+        let isMounted = true;
         let socket;
         let reconnectTimeout;
         const connectWebSocket = () => {
+            if (!isMounted) return;
             socket = new WebSocket(WS_BASE_URL);
 
             socket.onopen = () => {
+                if (!isMounted) return;
                 console.log("[WebSocket] Connection established for progress tracking.");
                 setWsConnected(true);
             };
@@ -245,10 +248,12 @@ export const TaskProvider = ({ children }) => {
             };
 
             socket.onerror = () => {
+                if (!isMounted) return;
                 setWsConnected(false);
             };
 
             socket.onclose = () => {
+                if (!isMounted) return;
                 setWsConnected(false);
                 console.warn("[WebSocket] Connection lost. Reconnecting in 5 seconds...");
                 reconnectTimeout = setTimeout(connectWebSocket, 5000);
@@ -258,6 +263,7 @@ export const TaskProvider = ({ children }) => {
         connectWebSocket();
 
         return () => {
+            isMounted = false;
             if (reconnectTimeout) {
                 clearTimeout(reconnectTimeout);
             }

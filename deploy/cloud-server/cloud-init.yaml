@@ -1,0 +1,19 @@
+#cloud-config
+# Cloud-Init User-Data for AWS EC2, GCP Compute Engine, Azure VM, or DigitalOcean Droplets
+package_update: true
+package_upgrade: true
+packages:
+  - openjdk-21-jre-headless
+  - nginx
+  - docker.io
+  - docker-compose-v2
+  - git
+
+runcmd:
+  - systemctl enable --now docker
+  - mkdir -p /var/lib/file-organizer/data /srv/file-organizer/workspace
+  - |
+    echo "VM provisioned. Clone your repository and run:"
+    echo "  sudo bash deploy/cloud-server/setup-vm.sh"
+    echo "Or start via Docker Compose:"
+    echo "  WORKSPACE_DIR=/srv/file-organizer/workspace docker compose -f deploy/docker/docker-compose.yml up -d --build"

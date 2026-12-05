@@ -1,0 +1,28 @@
+[Unit]
+Description=File Organizer Server & Web UI
+After=network.target
+
+[Service]
+Type=simple
+User=fileorg
+Group=fileorg
+WorkingDirectory=/opt/file-organizer
+EnvironmentFile=/etc/file-organizer/env
+ExecStart=/usr/bin/java $JAVA_OPTS -jar /opt/file-organizer/app.jar
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+# Hardening & isolation
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/file-organizer /srv/file-organizer
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=file-organizer
+
+[Install]
+WantedBy=multi-user.target

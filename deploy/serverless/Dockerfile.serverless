@@ -1,0 +1,60 @@
+# syntax=docker/dockerfile:1
+
+# ==============================================================================
+# Stage 1: Build React + Vite UI
+# ==============================================================================
+FROM node:20-alpine AS ui-builder
+WORKDIR /build/ui
+
+COPY ui/package.json ui/package-lock.json ./
+RUN npm ci
+
+COPY ui/ ./
+RUN npm run build
+
+# ==============================================================================
+# Stage 2: Build Spring Boot JAR with bundled UI
+# ==============================================================================
+FROM maven:3.9.9-eclipse-temurin-21-alpine AS backend-builder
+WORKDIR /build/server
+
+COPY server/pom.xml ./
+RUN mvn dependency:go-offline -B
+
+COPY server/src ./src
+COPY --from=ui-builder /build/ui/build ./src/main/resources/static
+RUN mvn package -DskipTests -B
+
+# ==============================================================================
+# Target 1 (default): Serverless Container (Google Cloud Run / Azure Container Apps / Knative)
+# Uses /tmp for writable SQLite DB & ephemeral reports in read-only rootfs platforms.
+# ==============================================================================
+FROM eclipse-temurin:21-jre-alpine AS cloudrun
+WORKDIR /app
+
+RUN addgroup -S fileorg && adduser -S fileorg -G fileorg \
+    && mkdir -p /tmp/file-organizer/reports /tmp/file-organizer/temp /tmp/file-organizer/logs /tmp/workspace \
+    && chown -R fileorg:fileorg /app /tmp/file-organizer /tmp/workspace
+
+COPY --from=backend-builder /build/server/target/file-organizer-*.jar /app/app.jar
+
+ENV PORT=8080 \
+    APP_DATA_DIR=/tmp/file-organizer \
+    APP_WORKSPACE_DIR=/tmp/workspace \
+    APP_DB_PATH=/tmp/file-organizer/file-organizer.db \
+    APP_MAINTENANCE_ENABLED=false \
+    JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:TieredStopAtLevel=1 -Djava.security.egd=file:/dev/./urandom"
+
+USER fileorg
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "mkdir -p \"$APP_DATA_DIR/reports\" \"$APP_DATA_DIR/temp\" \"$APP_DATA_DIR/logs\" \"$APP_WORKSPACE_DIR\" && exec java $JAVA_OPTS -jar /app/app.jar"]
+
+# ==============================================================================
+# Target 2: AWS Lambda Container Image (via AWS Lambda Web Adapter)
+# Build with: docker build --target aws-lambda -f deploy/serverless/Dockerfile.serverless .
+# ==============================================================================
+FROM cloudrun AS aws-lambda
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.8.4 /lambda-adapter /opt/extensions/lambda-adapter
+ENV AWS_LWA_READINESS_CHECK_PATH=/api/telemetry/heartbeat \
+    AWS_LWA_READINESS_CHECK_PORT=8080

@@ -87,4 +87,8 @@ public class SystemResourceMonitorService {
             }
         }
     }
+
+    public boolean isCurrentlyThrottling() {
+        return currentlyThrottling;
+    }
 }

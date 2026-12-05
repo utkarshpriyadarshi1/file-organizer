@@ -1,6 +1,9 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   datasource:
-    url: jdbc:sqlite:file-organizer.db?journal_mode=WAL&busy_timeout=5000
+    url: ${SPRING_DATASOURCE_URL:jdbc:sqlite:${APP_DB_PATH:file-organizer.db}?journal_mode=WAL&busy_timeout=5000}
     driver-class-name: org.sqlite.JDBC
     hikari:
       maximum-pool-size: 10
@@ -18,3 +21,9 @@ spring:
           batch_size: 50
         order_inserts: true
         order_updates: true
+
+app:
+  data-dir: ${APP_DATA_DIR:}
+  workspace-dir: ${APP_WORKSPACE_DIR:}
+  maintenance:
+    enabled: ${APP_MAINTENANCE_ENABLED:true}

@@ -35,4 +35,9 @@ public class TelemetryController {
     public ResponseEntity<Map<String, Object>> getHeartbeat() {
         return ResponseEntity.ok(telemetryService.getHeartbeat());
     }
+
+    @GetMapping("/health-matrix")
+    public ResponseEntity<Map<String, Object>> getHealthMatrix() {
+        return ResponseEntity.ok(telemetryService.getHealthMatrix());
+    }
 }

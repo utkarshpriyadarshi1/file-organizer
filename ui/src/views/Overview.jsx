@@ -268,7 +268,11 @@ const Overview = ({ setActiveTab }) => {
                             Your workspace is {isOnline ? "online and connected" : "offline"}. Ready to organize, analyze, and optimize your files today?
                         </p>
                     </div>
-                    <div className="shrink-0 flex items-center gap-3 bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/20 shadow-inner hover:bg-white/20 transition-colors cursor-default">
+                    <div
+                        onClick={() => setActiveTab && setActiveTab("health")}
+                        title="View Application Health Matrix"
+                        className="shrink-0 flex items-center gap-3 bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/20 shadow-inner hover:bg-white/20 transition-colors cursor-pointer"
+                    >
                         <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
                         <span className="text-white font-bold text-sm tracking-wider uppercase">System Healthy</span>
                     </div>

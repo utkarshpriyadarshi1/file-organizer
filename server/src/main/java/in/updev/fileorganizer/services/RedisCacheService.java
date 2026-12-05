@@ -115,4 +115,20 @@ public class RedisCacheService {
             logger.warn("Failed to clear in-memory caches. Error: {}", e.getMessage());
         }
     }
+
+    public int getFileCacheSize() {
+        return fileCache.size();
+    }
+
+    public int getMaxFileCacheEntries() {
+        return MAX_FILE_CACHE_ENTRIES;
+    }
+
+    public int getHashCacheSize() {
+        return hashCache.size();
+    }
+
+    public int getTagCacheSize() {
+        return tagCache.size();
+    }
 }

@@ -1,0 +1,61 @@
+# Standalone Kubernetes Pod manifest for File Organizer (all-in-one UI + Backend)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: file-organizer-pod
+  namespace: file-organizer
+  labels:
+    app: file-organizer
+    app.kubernetes.io/name: file-organizer
+    app.kubernetes.io/component: app
+spec:
+  restartPolicy: Always
+  securityContext:
+    runAsNonRoot: true
+    fsGroup: 100
+  containers:
+    - name: file-organizer
+      image: file-organizer:latest
+      imagePullPolicy: IfNotPresent
+      ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+      envFrom:
+        - configMapRef:
+            name: file-organizer-config
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "512Mi"
+        limits:
+          cpu: "2000m"
+          memory: "1536Mi"
+      livenessProbe:
+        httpGet:
+          path: /api/telemetry/heartbeat
+          port: http
+        initialDelaySeconds: 30
+        periodSeconds: 20
+        timeoutSeconds: 5
+        failureThreshold: 3
+      readinessProbe:
+        httpGet:
+          path: /api/telemetry/heartbeat
+          port: http
+        initialDelaySeconds: 15
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 3
+      volumeMounts:
+        - name: data-storage
+          mountPath: /data
+        - name: workspace-storage
+          mountPath: /workspace
+  volumes:
+    - name: data-storage
+      persistentVolumeClaim:
+        claimName: file-organizer-data-pvc
+    - name: workspace-storage
+      persistentVolumeClaim:
+        claimName: file-organizer-workspace-pvc

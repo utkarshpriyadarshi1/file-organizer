@@ -1,5 +1,9 @@
 export const translations = {
     en: {
+        welcome: "Welcome",
+        overview: "Overview",
+        healthMatrix: "Health Matrix",
+        pricing: "Plans & Pricing",
         operations: "Operations",
         dashboardStats: "Dashboard",
         fileOrganizer: "File Organizer",
@@ -91,6 +95,10 @@ export const translations = {
         resetToDefault: "Reset to Default"
     },
     hi: {
+        welcome: "स्वागत",
+        overview: "अवलोकन",
+        healthMatrix: "हेल्थ मैट्रिक्स",
+        pricing: "प्लान और मूल्य",
         operations: "संचालन",
         dashboardStats: "डैशबोर्ड",
         fileOrganizer: "फ़ाइल ऑर्गनाइज़र",

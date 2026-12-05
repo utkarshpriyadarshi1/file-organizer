@@ -49,7 +49,18 @@ File Organizer is designed and engineered as a **100% offline, standalone deskto
 
 #### 2. Settings & Clean-Up Routines
 - **System Detection:** On first start, detect host CPU cores, RAM capacities, and disk volumes to set default concurrency ceilings.
-- **Auto-Purging:** Schedule a background process to automatically clear AppData cache files and task reports older than 30 days.
+- **Auto-Purging:** Schedule a background process to automatically clear AppData cache files and task reports older than 30 days (toggleable via `APP_MAINTENANCE_ENABLED`).
+
+---
+
+### Optional Server & Cloud Deployments (`deploy/`)
+
+While desktop offline mode remains the default, File Organizer also supports four optional remote/server deployment targets configured via `PORT`, `APP_DATA_DIR`, `APP_WORKSPACE_DIR`, and `APP_DB_PATH` (see [`deploy/README.md`](../deploy/README.md)):
+
+1. **Docker Container (`deploy/docker/`):** Multi-stage all-in-one (`Dockerfile`) and split 2-container (`Dockerfile.backend` + `Dockerfile.frontend` Nginx reverse proxy + `docker-compose.yml`) setups with persistent `/data` volumes and `/api/telemetry/heartbeat` healthchecks.
+2. **Kubernetes Pod (`deploy/kubernetes/`):** Standalone `Pod` manifest (`pod.yaml`) and Kustomize-managed single-writer `Deployment` (`deployment.yaml` with `Recreate` rollout strategy for SQLite WAL safety), PVCs, `Service`, and WebSocket-enabled `Ingress`.
+3. **Cloud Server / VPS (`deploy/cloud-server/`):** Automated Ubuntu/Debian provisioning (`setup-vm.sh`), hardened `systemd` unit (`file-organizer.service`), Nginx WebSocket reverse proxy (`nginx-site.conf`), and `cloud-init.yaml` user-data.
+4. **Serverless (`deploy/serverless/`):** Ephemeral-storage (`Dockerfile.serverless`) scale-to-zero configs for Google Cloud Run (`cloudrun.yaml`), AWS Lambda Web Adapter (`template.yaml`), and Azure Container Apps (`azure-container-app.yaml`).
 
 ---
 
@@ -62,4 +73,5 @@ File Organizer is designed and engineered as a **100% offline, standalone deskto
 | **Task Cancellation** | Live interrupt check loops, bulk cancel REST endpoints, instant queue eviction. |
 | **Cache Management** | Folder-wise completed cache purge, active stats display, active report protection, 30-day auto-purge. |
 | **Local Operation** | Fully offline-first, no external API gateways, portable USB deployment option. |
-| **Packaging** | Bounded local scripts (`builder/` folder) for automated builds on Windows and Linux/macOS. Bundled installers contain SQLite, JRE, and the Electron executable. |
+| **Packaging** | Bounded local scripts (`scripts/` folder) for automated desktop builds on Windows and Linux/macOS, bundling SQLite, JRE, and Electron. |
+| **Optional Deployments** | Ready-to-deploy Docker, Kubernetes Pod/Cluster, Cloud VM (`systemd` + Nginx), and Serverless (Cloud Run / AWS SAM / Azure Container Apps) blueprints under `deploy/`. |

@@ -1,10 +1,12 @@
 package in.updev.fileorganizer.services;
 
+import in.updev.fileorganizer.config.AppPaths;
 import in.updev.fileorganizer.entities.BackgroundTask;
 import in.updev.fileorganizer.repositories.BackgroundTaskRepository;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -18,14 +20,14 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "app.maintenance.enabled", havingValue = "true", matchIfMissing = true)
 public class MaintenanceService {
     private static final Logger logger = LoggerFactory.getLogger(MaintenanceService.class);
 
     private final BackgroundTaskRepository backgroundTaskRepository;
     private final FilePurgeService filePurgeService;
     private final SqliteWriteQueueService sqliteWriteQueueService;
-
-    private static final String TEMP_DIR = System.getProperty("user.home") + "/AppData/Local/file-organizer/temp";
+    private final AppPaths appPaths;
 
     @Scheduled(fixedRate = 86400000)
     public void runDailyMaintenance() {
@@ -46,7 +48,7 @@ public class MaintenanceService {
                 } catch (IOException e) {
                     logger.error("Failed to delete old report file: {}", reportPath, e);
                 }
-                
+
                 task.setReportFilePath(null);
                 tasksToUpdate.add(task);
             }
@@ -58,7 +60,7 @@ public class MaintenanceService {
             });
         }
 
-        filePurgeService.purgeFolder(Paths.get(TEMP_DIR), null);
+        filePurgeService.purgeFolder(appPaths.getTempPath(), null);
         logger.info("Maintenance complete.");
     }
 }
