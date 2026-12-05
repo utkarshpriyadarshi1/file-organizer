@@ -1,6 +1,6 @@
 # Optional Deployments Guide
 
-File Organizer remains an **offline-first desktop application** by default. In addition, the `deploy/` directory provides **five optional deployment targets** powered by environment-configurable paths (`APP_DATA_DIR`, `APP_WORKSPACE_DIR`, `APP_DB_PATH`, `PORT`, `APP_MAINTENANCE_ENABLED`), automatic same-origin API/WebSocket resolution in the React UI, and Electron NSIS/Portable/macOS/Linux native packaging.
+File Organizer is a **100% standalone, offline-first cross-platform application** across Desktop (Windows, macOS, Linux) and Android (native Kotlin + Jetpack Compose). In addition, the `deploy/` directory provides **six optional packaging and deployment targets** powered by environment-configurable paths (`APP_DATA_DIR`, `APP_WORKSPACE_DIR`, `APP_DB_PATH`, `PORT`, `APP_MAINTENANCE_ENABLED`), automatic same-origin API/WebSocket resolution in the React UI, Electron NSIS/Portable/macOS/Linux native packaging, and Gradle Android APK builds.
 
 ---
 
@@ -123,6 +123,18 @@ Packages the full Electron desktop shell, React UI, offline help guides, and Spr
   bash deploy/native-desktop/package-desktop.sh --linux
   ```
 - **UI-only Electron Repackage Scripts**: `npm run package:win --prefix ui`, `npm run package:portable --prefix ui`, `npm run package:mac --prefix ui`, `npm run package:linux --prefix ui`. See [`deploy/native-desktop/README.md`](native-desktop/README.md) for portable data folder behavior and JRE resolution.
+
+---
+
+## 6. Native Android App (Kotlin — `android/` & `deploy/mobile-android/`)
+
+Standalone, offline-first Android application written in **Kotlin + Jetpack Compose (Material 3)** with local SQLite (`WAL`) and Android Storage Access Framework (`SAF`) folder organization & SHA-256 duplicate cleanup.
+
+- **Windows:** `deploy\mobile-android\build-apk.bat`
+- **macOS / Linux:** `bash deploy/mobile-android/build-apk.sh`
+- **Direct Gradle:** `cd android && ./gradlew testDebugUnitTest assembleDebug`
+
+See [`deploy/mobile-android/README.md`](mobile-android/README.md) for details.
 
 ---
 

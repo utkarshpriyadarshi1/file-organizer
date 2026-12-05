@@ -2,7 +2,7 @@
 
 ## 1. System Architecture
 
-The application supports standalone desktop execution via Electron as well as remote browser/container hosting behind Spring Boot or Nginx:
+The application is a **100% standalone offline cross-platform application** supporting desktop execution (Windows/macOS/Linux via Electron + JVM), native Android mobile execution (`android/` via Kotlin + Jetpack Compose + SQLite WAL), and optional remote browser/container hosting behind Spring Boot or Nginx:
 
 ```mermaid
 graph TD

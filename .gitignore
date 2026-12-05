@@ -35,7 +35,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # ==============================================================================
-# Native Desktop App Executables (Electron Builder)
+# Native Desktop & Android Mobile Executables (Electron / Gradle)
 # ==============================================================================
 /dist/
 /out/
@@ -44,6 +44,12 @@ pnpm-debug.log*
 *.dmg
 *.AppImage
 *.deb
+*.apk
+*.aab
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
 
 # ==============================================================================
 # SQLite Database & Local Runtime Data

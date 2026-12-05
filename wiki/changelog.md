@@ -4,7 +4,7 @@ All notable changes to the **File Organizer** project will be documented in this
 
 ## [1.0.0] - 2026-12-05
 ### Added
-- **Optional Deployments (`deploy/`)**: Added Docker Container (all-in-one & 2-container Compose), Kubernetes Pod & Kustomize manifests, Cloud Server (`setup-vm.sh`, `systemd`, Nginx, `cloud-init`), Serverless (Cloud Run, AWS SAM, Azure Container Apps), and Native Desktop Executable (`nsis`, `portable`, `dmg`, `AppImage`, `deb`) packaging configs.
+- **Optional Deployments (`deploy/` & `android/`)**: Added Docker Container (all-in-one & 2-container Compose), Kubernetes Pod & Kustomize manifests, Cloud Server (`setup-vm.sh`, `systemd`, Nginx, `cloud-init`), Serverless (Cloud Run, AWS SAM, Azure Container Apps), Native Desktop Executable (`nsis`, `portable`, `dmg`, `AppImage`, `deb`), and Native Android App (`android/` in Kotlin + Jetpack Compose + SQLite WAL + SAF).
 - **Portable Backend Storage & Discovery**: Added `AppPaths` (`APP_DATA_DIR`, `APP_WORKSPACE_DIR`, `APP_DB_PATH`, `PORT`, `APP_MAINTENANCE_ENABLED`) and `WelcomeController` (`/`, `/welcome`, `/api/welcome`, `/api/help/guides`).
 - **Frontend Welcome & Onboarding (`Welcome.jsx`)**: Added first-run onboarding screen with default workspace quick configuration, workflow shortcuts, and startup visibility preference.
 - **Application Health Matrix & Dashboard (`HealthDashboard.jsx` & `/api/telemetry/health-matrix`)**: Added subsystem diagnostics across SQLite WAL, `SqliteWriteQueueService`, `RedisCacheService`, `BackgroundTaskManager`, `WebSocketHandler`, and JVM/disk resource guards.

@@ -36,7 +36,7 @@
 
 ### Deployment Strategies
 
-File Organizer is designed and engineered as a **100% offline, standalone desktop application**. There is no web portal, centralized API, or cloud service hosting. All user operations, metadata indexing, and document encryption occur locally on the user's host machine. The default deployment target and automated build script setup is optimized specifically for **Windows environments (Windows 10 & 11)**. Here is how deployment and environment requirements are met:
+File Organizer is designed and engineered as a **100% standalone, offline cross-platform application** across Desktop (Windows, macOS, Linux) and Mobile (Android Kotlin + Jetpack Compose), with zero mandatory central servers or external internet dependencies. All user operations, metadata indexing, and document encryption occur locally on the user's host or mobile device. Here is how cross-platform deployment and environment requirements are met:
 
 ---
 
@@ -62,6 +62,7 @@ While local desktop operation remains the default, File Organizer supports five 
 3. **Cloud Server / VPS (`deploy/cloud-server/`):** Automated Ubuntu/Debian provisioning (`setup-vm.sh`), hardened `systemd` unit (`file-organizer.service`), Nginx WebSocket reverse proxy (`nginx-site.conf`), and `cloud-init.yaml` user-data.
 4. **Serverless (`deploy/serverless/`):** Ephemeral-storage (`Dockerfile.serverless`) scale-to-zero configs for Google Cloud Run (`cloudrun.yaml`), AWS Lambda Web Adapter (`template.yaml`), and Azure Container Apps (`azure-container-app.yaml`).
 5. **Native Desktop App Executable (`deploy/native-desktop/`):** Electron Builder packaging (`scripts/build.js` + `ui/package.json`) producing Windows NSIS Installer (`.exe`), self-contained Portable `.exe` (`PORTABLE_EXECUTABLE_DIR/data`), macOS (`.dmg`/`.zip`), and Linux (`AppImage`/`.deb`) executables.
+6. **Native Android App (`android/` & `deploy/mobile-android/`):** Standalone Kotlin + Jetpack Compose (Material 3) Android app using Storage Access Framework (`SAF`) and local SQLite (`WAL`) for offline organization, SHA-256 deduplication, Health Matrix, and plan tiers.
 
 ---
 
@@ -75,4 +76,4 @@ While local desktop operation remains the default, File Organizer supports five 
 | **Cache Management** | Folder-wise completed cache purge, active stats display, active report protection, 30-day auto-purge. |
 | **Local Operation** | Fully offline-first, no external API gateways, portable USB deployment option. |
 | **Packaging** | Bounded local scripts (`scripts/` folder) for automated desktop builds on Windows and Linux/macOS, bundling SQLite, JRE, and Electron. |
-| **Optional Deployments** | Ready-to-deploy Docker, Kubernetes Pod/Cluster, Cloud VM (`systemd` + Nginx), Serverless (Cloud Run / AWS SAM / Azure Container Apps), and Native Desktop Executables (NSIS, Portable `.exe`, `.dmg`, `AppImage`, `.deb`) under `deploy/`. |
+| **Optional Deployments** | Ready-to-deploy Docker, Kubernetes Pod/Cluster, Cloud VM (`systemd` + Nginx), Serverless (Cloud Run / AWS SAM / Azure Container Apps), Native Desktop Executables (NSIS, Portable `.exe`, `.dmg`, `AppImage`, `.deb`), and Native Android App (`android/`, Kotlin + Compose) under `deploy/`. |

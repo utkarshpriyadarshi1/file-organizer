@@ -2,7 +2,7 @@
 
 ## Overview
 
-**File Organizer** is an offline, standalone desktop application optimized specifically for Windows hosts, with no web portal, central servers, or external internet dependencies. It provides local-only file organizing, incremental backup, deduplication, and a password-protected Document Locker with rich categorization—all processed locally on-device for maximum security and privacy at scale.
+**File Organizer** is a **100% standalone, offline-first cross-platform application** supporting Desktop (**Windows, macOS, Linux** via Electron + Spring Boot + SQLite WAL) and Mobile (**native Android app in Kotlin + Jetpack Compose + SQLite WAL**), with optional container and cloud server deployments. It provides local-only file organizing, incremental backup, deduplication, storage health diagnostics, and a password-protected Document Locker with rich categorization—all processed locally on-device for maximum security and privacy at scale.
 
 ---
 
