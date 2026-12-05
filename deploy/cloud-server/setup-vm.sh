@@ -35,8 +35,11 @@ npm run build
 popd >/dev/null
 
 echo "[4/6] Packaging Backend JAR with bundled UI..."
-mkdir -p "$REPO_ROOT/server/src/main/resources/static"
+mkdir -p "$REPO_ROOT/server/src/main/resources/static/help"
 cp -r "$REPO_ROOT/ui/build/"* "$REPO_ROOT/server/src/main/resources/static/"
+if [ -d "$REPO_ROOT/wiki/help" ]; then
+    cp -r "$REPO_ROOT/wiki/help/"* "$REPO_ROOT/server/src/main/resources/static/help/"
+fi
 
 pushd "$REPO_ROOT/server" >/dev/null
 mvn package -DskipTests -B

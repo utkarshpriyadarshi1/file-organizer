@@ -28,9 +28,15 @@ try {
     try {
         execSync('where mvn', { stdio: 'ignore' });
     } catch (e) {
-        const ideaMvn = 'C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.1.2\\plugins\\maven\\lib\\maven3\\bin\\mvn';
-        if (fs.existsSync(ideaMvn) || fs.existsSync(ideaMvn + '.cmd')) {
-            mvnCmd = ideaMvn;
+        const ideaCandidates = [
+            'C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.1.2\\plugins\\maven-plugin\\lib\\maven3\\bin\\mvn.cmd',
+            'C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.1.2\\plugins\\maven\\lib\\maven3\\bin\\mvn.cmd'
+        ];
+        for (const candidate of ideaCandidates) {
+            if (fs.existsSync(candidate)) {
+                mvnCmd = candidate;
+                break;
+            }
         }
     }
     execSync(`"${mvnCmd}" clean package -DskipTests`, { cwd: backendDir, stdio: 'inherit' });
@@ -59,8 +65,19 @@ try {
     }
 
     // 4. Package Electron desktop app
-    console.log('🚀 Packaging Electron application with electron-builder...');
-    execSync('npx electron-builder', { cwd: frontendDir, stdio: 'inherit' });
+    const cliArgs = process.argv.slice(2);
+    let builderArgs = '';
+    if (cliArgs.includes('--portable')) {
+        builderArgs = ' --win portable';
+    } else if (cliArgs.includes('--win')) {
+        builderArgs = ' --win nsis portable';
+    } else if (cliArgs.includes('--mac')) {
+        builderArgs = ' --mac';
+    } else if (cliArgs.includes('--linux')) {
+        builderArgs = ' --linux';
+    }
+    console.log(`🚀 Packaging Electron application with electron-builder${builderArgs}...`);
+    execSync(`npx electron-builder${builderArgs}`, { cwd: frontendDir, stdio: 'inherit' });
 
     // 5. Sign the deliverables if sign-app exists
     const signAppScript = path.join(__dirname, 'sign-app.bat');

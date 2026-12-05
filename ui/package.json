@@ -37,7 +37,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "electron": "electron .",
-    "dev": "concurrently \"npm run start\" \"wait-on http://localhost:3000 && npm run electron\""
+    "dev": "concurrently \"npm run start\" \"wait-on http://localhost:3000 && npm run electron\"",
+    "package": "electron-builder",
+    "package:win": "electron-builder --win nsis portable",
+    "package:portable": "electron-builder --win portable",
+    "package:mac": "electron-builder --mac",
+    "package:linux": "electron-builder --linux"
   },
   "eslintConfig": {
     "extends": [
@@ -84,15 +89,37 @@
       }
     ],
     "win": {
-      "target": "nsis",
+      "target": [
+        "nsis",
+        "portable"
+      ],
       "icon": "public/logo512.png",
       "requestedExecutionLevel": "requireAdministrator"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "public/logo512.png",
+      "category": "public.app-category.utilities"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "public/logo512.png",
+      "category": "Utility"
     }
   }
 }

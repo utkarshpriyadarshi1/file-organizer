@@ -46,6 +46,13 @@ function findJavaExecutable() {
         }
     }
 
+    if (process.platform === "win32") {
+        const winJdkCandidate = "C:\\Program Files\\Java\\jdk-21\\bin\\java.exe";
+        if (fs.existsSync(winJdkCandidate)) {
+            return winJdkCandidate;
+        }
+    }
+
     return "java";
 }
 
@@ -75,9 +82,20 @@ async function startBackendIfNeeded() {
     }
 
     const javaCmd = findJavaExecutable();
-    const workingDir = app.isPackaged ? app.getPath("userData") : path.dirname(jarPath);
+    const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
+    const workingDir = portableDir
+        ? path.join(portableDir, "data")
+        : (app.isPackaged ? app.getPath("userData") : path.dirname(jarPath));
     if (!fs.existsSync(workingDir)) {
         fs.mkdirSync(workingDir, { recursive: true });
+    }
+
+    const backendEnv = { ...process.env };
+    if (portableDir) {
+        backendEnv.APP_DATA_DIR = workingDir;
+        backendEnv.APP_DB_PATH = path.join(workingDir, "file-organizer.db");
+        backendEnv.APP_WORKSPACE_DIR = portableDir;
+        console.log(`[Electron] Running in Portable Executable mode. Data directory: ${workingDir}`);
     }
 
     console.log(`[Electron] Launching backend: ${javaCmd} -jar "${jarPath}" in ${workingDir}`);
@@ -85,6 +103,7 @@ async function startBackendIfNeeded() {
     try {
         backendProcess = spawn(javaCmd, ["-jar", jarPath], {
             cwd: workingDir,
+            env: backendEnv,
             stdio: ["ignore", "pipe", "pipe"],
             windowsHide: true
         });

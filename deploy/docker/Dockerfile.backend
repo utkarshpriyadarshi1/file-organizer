@@ -10,6 +10,7 @@ COPY server/pom.xml ./
 RUN mvn dependency:go-offline -B
 
 COPY server/src ./src
+COPY wiki/help ./src/main/resources/help
 RUN mvn package -DskipTests -B
 
 # ==============================================================================

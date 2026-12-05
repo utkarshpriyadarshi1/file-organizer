@@ -46,4 +46,12 @@ class WelcomeControllerTest {
                 .andExpect(jsonPath("$.defaultWorkspaceDir").value("/workspace"))
                 .andExpect(jsonPath("$.endpoints.heartbeat").value("/api/telemetry/heartbeat"));
     }
+
+    @Test
+    void returnsHelpGuidesJsonArray() throws Exception {
+        mockMvc.perform(get("/api/help/guides").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$").isArray());
+    }
 }

@@ -1,6 +1,6 @@
 # Optional Deployments Guide
 
-File Organizer remains an **offline-first Windows/Electron desktop application** by default. In addition, the `deploy/` directory provides four optional server and cloud deployment targets powered by environment-configurable paths (`APP_DATA_DIR`, `APP_WORKSPACE_DIR`, `APP_DB_PATH`, `PORT`, `APP_MAINTENANCE_ENABLED`) and automatic same-origin API/WebSocket resolution in the React UI.
+File Organizer remains an **offline-first desktop application** by default. In addition, the `deploy/` directory provides **five optional deployment targets** powered by environment-configurable paths (`APP_DATA_DIR`, `APP_WORKSPACE_DIR`, `APP_DB_PATH`, `PORT`, `APP_MAINTENANCE_ENABLED`), automatic same-origin API/WebSocket resolution in the React UI, and Electron NSIS/Portable/macOS/Linux native packaging.
 
 ---
 
@@ -102,3 +102,33 @@ Provides scale-to-zero serverless container configurations using `/tmp/file-orga
   docker push <REGISTRY>.azurecr.io/file-organizer-serverless:latest
   az containerapp create --resource-group rg-file-organizer --yaml deploy/serverless/azure-container-app.yaml
   ```
+
+---
+
+## 5. Native Desktop App Executable (`deploy/native-desktop/`)
+
+Packages the full Electron desktop shell, React UI, offline help guides, and Spring Boot backend JAR into standalone native executables (`dist/`).
+
+- **Windows Installer & Portable `.exe`**:
+  ```cmd
+  deploy\native-desktop\package-desktop.bat
+  ```
+  Or portable `.exe` only:
+  ```cmd
+  deploy\native-desktop\package-desktop.bat --portable
+  ```
+- **macOS (`.dmg` / `.zip`) & Linux (`AppImage` / `.deb`)**:
+  ```bash
+  bash deploy/native-desktop/package-desktop.sh --mac
+  bash deploy/native-desktop/package-desktop.sh --linux
+  ```
+- **UI-only Electron Repackage Scripts**: `npm run package:win --prefix ui`, `npm run package:portable --prefix ui`, `npm run package:mac --prefix ui`, `npm run package:linux --prefix ui`. See [`deploy/native-desktop/README.md`](native-desktop/README.md) for portable data folder behavior and JRE resolution.
+
+---
+
+## Built-In Diagnostics & Discovery Endpoints
+- Welcome HTML / Web UI: `GET /` & `GET /welcome`
+- Service Discovery JSON: `GET /api/welcome`
+- Fast Probe Heartbeat: `GET /api/telemetry/heartbeat`
+- Deep Health Matrix: `GET /api/telemetry/health-matrix`
+- Pricing Tiers Catalog: `GET /api/pricing/tiers`

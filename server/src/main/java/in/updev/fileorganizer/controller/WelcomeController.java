@@ -11,8 +11,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.util.HtmlUtils;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -84,6 +90,56 @@ public class WelcomeController {
         payload.put("endpoints", endpoints);
 
         return ResponseEntity.ok(payload);
+    }
+
+    /**
+     * Serves bundled Markdown help guides for non-Electron web, Docker, Kubernetes, Cloud, and Serverless deployments.
+     */
+    @GetMapping(value = "/api/help/guides", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<Map<String, String>>> getHelpGuides() {
+        List<String> guideNames = List.of("file-organizer", "duplicate-cleaner", "advanced-settings");
+        List<Map<String, String>> guides = new ArrayList<>();
+
+        for (String name : guideNames) {
+            String content = loadGuideContent(name + ".md");
+            if (content != null) {
+                Map<String, String> item = new LinkedHashMap<>();
+                item.put("name", name);
+                item.put("content", content);
+                guides.add(item);
+            }
+        }
+        return ResponseEntity.ok(guides);
+    }
+
+    private String loadGuideContent(String fileName) {
+        List<String> classpathCandidates = List.of("static/help/" + fileName, "help/" + fileName);
+        for (String cp : classpathCandidates) {
+            ClassPathResource resource = new ClassPathResource(cp);
+            if (resource.exists()) {
+                try (var is = resource.getInputStream()) {
+                    return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                } catch (Exception ignored) {
+                    // Fallback to next candidate
+                }
+            }
+        }
+
+        List<Path> fsCandidates = List.of(
+                Paths.get("wiki", "help", fileName),
+                Paths.get("..", "wiki", "help", fileName)
+        );
+        for (Path path : fsCandidates) {
+            if (Files.exists(path)) {
+                try {
+                    return Files.readString(path, StandardCharsets.UTF_8);
+                } catch (Exception ignored) {
+                    // Fallback to next candidate
+                }
+            }
+        }
+        return null;
     }
 
     private boolean hasBundledUi() {

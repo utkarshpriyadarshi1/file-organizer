@@ -23,6 +23,7 @@ RUN mvn dependency:go-offline -B
 
 COPY server/src ./src
 COPY --from=ui-builder /build/ui/build ./src/main/resources/static
+COPY wiki/help ./src/main/resources/static/help
 RUN mvn package -DskipTests -B
 
 # ==============================================================================

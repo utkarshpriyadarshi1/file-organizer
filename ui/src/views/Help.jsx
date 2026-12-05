@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import apiClient from "../services/apiClient";
 import { useI18n } from "../services/I18nContext";
 import { marked } from "marked";
 import { Card, Button, Tabs, Spin, Typography } from "../components/common";
@@ -36,8 +37,20 @@ const Help = () => {
                     setLoading(false);
                 });
         } else {
-            console.warn("Electron readHelpFiles API not available.");
-            setLoading(false);
+            apiClient.get("/help/guides")
+                .then(res => {
+                    const guides = Array.isArray(res.data) ? res.data : [];
+                    setHelpGuides(guides);
+                    if (guides.length > 0) {
+                        setActiveHelpGuide(guides[0].name);
+                    }
+                })
+                .catch(err => {
+                    console.warn("Failed to load help guides from backend:", err?.message || err);
+                })
+                .finally(() => {
+                    setLoading(false);
+                });
         }
     }, []);
 
